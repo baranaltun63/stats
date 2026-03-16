@@ -5,16 +5,18 @@ export default function handler(req, res) {
     return res.status(400).send("Fehler: User oder Channel fehlt!");
   }
 
-  // Wir rufen die Followage von einer stabilen API ab
-  const followageUrl = `https://decapi.me/twitch/followage/${channel}/${user}?lang=de`;
+  // Dein persönlicher Token von DecAPI
+  const token = "IOG4pLwnTTi0m8OWBsTsvLnIJvPWTYhMPiIln4gB";
+  
+  // Die URL jetzt MIT dem Token am Ende
+  const followageUrl = `https://decapi.me/twitch/followage/${channel}/${user}?lang=de&token=${token}`;
 
-  // Da wir in einer Vercel-Funktion sind, können wir die Followage direkt abgreifen
   fetch(followageUrl)
     .then(response => response.text())
     .then(faText => {
-      const cleanFA = faText.includes("does not follow") ? "Folgt nicht" : faText;
+      // Prüfen, ob der User dem Kanal überhaupt folgt
+      const cleanFA = faText.toLowerCase().includes("does not follow") ? "Folgt nicht" : faText;
       
-      // Hier bauen wir deine Wunsch-Zeile zusammen
       const responseText = `${user} | FA: ${cleanFA} | WT: ${wt || '0h'} | WT-Rang: ${wtrank || 'n/a'}`;
       
       res.status(200).send(responseText);
